@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+
+  /* Semantic tokens — switch with .dark (see :root / .dark below) */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Named palette per DESIGN.md — fixed tones used intentionally in any theme
+   (always-dark hero/contact blocks, text over video and photos) */
+@theme {
+  /* Light theme */
+  --color-cream: #f6f1eb; /* Oat Milk */
+  --color-sand: #ede6dc;
+  --color-linen: #e2d9cc;
+  --color-ink: #2d2a26; /* Charcoal */
+  --color-ink-soft: #6b6660;
+  --color-stone: #8a8784; /* Stone Grey */
+  --color-clay: #b56b5c; /* Terracotta */
+  --color-clay-deep: #8b3a3a; /* Oxblood */
+
+  /* Dark theme («вечерний интерьер») */
+  --color-espresso: #1c1917;
+  --color-umber: #26221f;
+  --color-taupe-line: #3a342f;
+  --color-parchment: #ede6dc;
+  --color-parchment-soft: #a39c92;
+}
+
+/* Light theme — Warm Minimalism (Oat Milk base) */
+:root {
+  --background: #f6f1eb; /* cream */
+  --surface: #ede6dc; /* sand */
+  --line: #e2d9cc; /* linen */
+  --foreground: #2d2a26; /* ink */
+  --foreground-soft: #6b6660; /* ink-soft */
+  --muted: #8a8784; /* stone */
+  --accent: #b56b5c; /* clay */
+  --accent-deep: #8b3a3a; /* clay-deep */
+}
+
+/* Dark theme — «evening interior», not an inversion */
+.dark {
+  --background: #1c1917; /* espresso */
+  --surface: #26221f; /* umber */
+  --line: #3a342f; /* taupe-line */
+  --foreground: #ede6dc; /* parchment */
+  --foreground-soft: #a39c92; /* parchment-soft */
+  --muted: #a39c92; /* parchment-soft */
+  --accent: #c97e6d; /* clay, lifted for dark contrast */
+  --accent-deep: #b56b5c;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.5s var(--ease-out-expo),
+    color 0.5s var(--ease-out-expo);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Custom component classes live in @layer components so utilities
+   (e.g. bg-espresso on a .glass card) can override them */
+@layer components {
+  /* Soft glassmorphism — nav and contact form over photo/video */
+  .glass {
+    background-color: color-mix(in oklab, var(--color-parchment) 7%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-parchment) 16%, transparent);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  }
+
+  /* Archival Index microcopy: uppercase, wide tracking, 11–12px */
+  .micro {
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Scroll reveal: opacity + transform only, one-way entrance */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
