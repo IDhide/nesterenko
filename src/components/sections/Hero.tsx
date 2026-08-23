@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import MagneticButton from "@/components/ui/MagneticButton";
 
@@ -18,10 +19,30 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 
 export default function Hero() {
   const reduced = useReducedMotion();
+  const video = useRef<HTMLVideoElement>(null);
+
+  // Не жжём GPU на декодирование видео, когда hero уехал за экран
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section className="relative flex min-h-svh flex-col justify-end overflow-hidden bg-espresso">
       <video
+        ref={video}
         className="absolute inset-0 h-full w-full object-cover"
         autoPlay
         muted

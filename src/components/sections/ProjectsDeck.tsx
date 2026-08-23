@@ -125,14 +125,17 @@ export default function ProjectsDeck() {
                 pointerEvents: pos === 0 ? "auto" : "none",
               }}
             >
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                sizes="(min-width: 768px) 430px, 320px"
-                className="object-cover"
-                draggable={false}
-              />
+              {/* Невидимые карточки (глубже третьей) не тратят ресурсы на кадр */}
+              {!hidden && (
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill
+                  sizes="(min-width: 768px) 430px, 320px"
+                  className="object-cover"
+                  draggable={false}
+                />
+              )}
               {/* Hover reveal — название не спорит с кадром */}
               <span className="absolute inset-x-0 bottom-0 flex translate-y-2 flex-col items-start gap-1 bg-gradient-to-t from-espresso/70 to-transparent p-5 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                 <span className="font-display text-xl text-cream">

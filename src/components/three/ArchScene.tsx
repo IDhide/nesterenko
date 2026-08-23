@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Float } from "@react-three/drei";
 import type { Group } from "three";
@@ -121,31 +121,48 @@ function StillLife({ still }: { still: boolean }) {
 }
 
 export default function ArchScene() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
   const still =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Рендерим 3D только пока сцена на экране
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "100px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Canvas
-      camera={{ position: [0, 1.6, 7.6], fov: 35 }}
-      dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
-      aria-hidden="true"
-      style={{ pointerEvents: "none" }}
-    >
-      <CameraRig />
-      <ambientLight intensity={0.6} color="#f6f1eb" />
-      <directionalLight position={[4, 7, 5]} intensity={1.15} />
-      <directionalLight position={[-5, 3, -3]} intensity={0.35} color="#c97e6d" />
-      <StillLife still={still} />
-      <ContactShadows
-        position={[0, FLOOR_Y, 0]}
-        opacity={0.32}
-        scale={10}
-        blur={2.6}
-        far={3.2}
-        color="#2d2a26"
-      />
-    </Canvas>
+    <div ref={wrap} className="h-full w-full">
+      <Canvas
+        frameloop={inView && !still ? "always" : "never"}
+        camera={{ position: [0, 1.6, 7.6], fov: 35 }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: true }}
+        aria-hidden="true"
+        style={{ pointerEvents: "none" }}
+      >
+        <CameraRig />
+        <ambientLight intensity={0.6} color="#f6f1eb" />
+        <directionalLight position={[4, 7, 5]} intensity={1.15} />
+        <directionalLight position={[-5, 3, -3]} intensity={0.35} color="#c97e6d" />
+        <StillLife still={still} />
+        <ContactShadows
+          position={[0, FLOOR_Y, 0]}
+          opacity={0.32}
+          scale={10}
+          blur={2.6}
+          far={3.2}
+          color="#2d2a26"
+        />
+      </Canvas>
+    </div>
   );
 }
