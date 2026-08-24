@@ -141,7 +141,7 @@ export default async function ProjectPage({ params }: PageProps) {
           <Reveal>
             <Link
               href={`/projects/${next.slug}`}
-              className="group mt-24 flex items-baseline justify-between gap-6 border-t border-line pt-10"
+              className="group mt-24 flex items-center justify-between gap-6 border-t border-line pt-10 max-md:mt-16 max-md:rounded-2xl max-md:border max-md:border-line max-md:bg-surface max-md:p-6 max-md:shadow-sm max-md:active:scale-[0.98] max-md:transition-transform"
             >
               <div>
                 <p className="micro text-muted">Следующий проект</p>
@@ -151,7 +151,7 @@ export default async function ProjectPage({ params }: PageProps) {
               </div>
               <span
                 aria-hidden="true"
-                className="font-display text-3xl text-muted transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent-deep md:text-5xl"
+                className="font-display text-3xl text-muted transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent-deep max-md:flex max-md:h-12 max-md:w-12 max-md:shrink-0 max-md:items-center max-md:justify-center max-md:rounded-full max-md:bg-foreground max-md:text-xl max-md:text-background md:text-5xl"
               >
                 →
               </span>

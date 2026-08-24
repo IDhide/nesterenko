@@ -26,6 +26,8 @@ export default function Header() {
 
   // Прозрачная шапка поверх видео — только на главной; на страницах кейсов шапка всегда плотная
   const solid = scrolled || open || pathname !== "/";
+  // Якоря живут на главной: со страниц кейсов ведём на главную с якорем
+  const anchor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
 
   return (
     <header
@@ -37,7 +39,7 @@ export default function Header() {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:h-20 md:px-10">
         <a
-          href="#top"
+          href={anchor("#top")}
           className="font-display text-xl tracking-wide md:text-2xl"
           onClick={() => setOpen(false)}
         >
@@ -51,7 +53,7 @@ export default function Header() {
           {links.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={anchor(link.href)}
               className={`transition-colors duration-200 ease-out ${
                 solid ? "hover:text-accent-deep" : "hover:text-cream/70"
               }`}
@@ -64,7 +66,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <a
-            href="#contact"
+            href={anchor("#contact")}
             className={`hidden rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 ease-out active:scale-[0.97] md:inline-block ${
               solid
                 ? "bg-foreground text-background hover:bg-accent-deep"
@@ -105,7 +107,7 @@ export default function Header() {
           {links.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={anchor(link.href)}
               className="block border-b border-line py-4 text-base last:border-b-0"
               onClick={() => setOpen(false)}
             >
@@ -113,7 +115,7 @@ export default function Header() {
             </a>
           ))}
           <a
-            href="#contact"
+            href={anchor("#contact")}
             className="mt-4 block rounded-full bg-foreground py-3 text-center text-sm font-medium text-background active:scale-[0.97]"
             onClick={() => setOpen(false)}
           >
