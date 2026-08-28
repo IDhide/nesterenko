@@ -7,7 +7,20 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const principles = ["Эстетика", "Функциональность", "Практичность"];
 
-export default function Philosophy() {
+type Props = {
+  /** Тексты и портрет из админки (SiteSettings); по умолчанию — статика */
+  p1?: string;
+  p2?: string;
+  about?: string;
+  portrait?: string;
+};
+
+export default function Philosophy({
+  p1 = "Интерьер начинается с образа жизни, а не с картинки. Я проектирую квартиры, дома и апартаменты, в которых удобно не только на фотографии, но и в обычный вторник утром.",
+  p2 = "В работе опираюсь на привычки и сценарии семьи: как вы завтракаете, где храните велосипед, любите ли читать в кресле. Из этого складывается планировка, а уже потом материалы, свет и мебель.",
+  about = "Меня зовут Татьяна Нестеренко. 8 лет проектирую жилые интерьеры: от небольших квартир до загородных домов. Каждый проект веду лично — от первого замера до расстановки декора на последней полке.",
+  portrait = "/images/noroot.jpg",
+}: Props) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -81,7 +94,7 @@ export default function Philosophy() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-b-[4px] rounded-t-[999px] bg-linen">
             <div data-parallax className="absolute inset-[-10%]">
               <Image
-                src="/images/noroot.jpg"
+                src={portrait}
                 alt="Татьяна Нестеренко, дизайнер интерьеров"
                 fill
                 sizes="(min-width: 1024px) 42vw, 100vw"
@@ -116,15 +129,17 @@ export default function Philosophy() {
 
           <div className="mt-10 max-w-[56ch]">
             <p className="text-pretty leading-relaxed text-foreground-soft">
-              Интерьер начинается с образа жизни, а не с картинки. Я проектирую
-              квартиры, дома и апартаменты, в которых удобно не только на
-              фотографии, но и в обычный вторник утром.
+              {p1}
             </p>
             <p className="mt-4 text-pretty leading-relaxed text-foreground-soft">
-              В работе опираюсь на привычки и сценарии семьи: как вы
-              завтракаете, где храните велосипед, любите ли читать в кресле.
-              Из этого складывается планировка, а уже потом материалы, свет
-              и мебель.
+              {p2}
+            </p>
+          </div>
+
+          <div className="mt-10 max-w-[56ch] border-t border-line pt-8">
+            <p className="micro text-accent-deep">Обо мне</p>
+            <p className="mt-4 text-pretty leading-relaxed text-foreground-soft">
+              {about}
             </p>
           </div>
         </div>

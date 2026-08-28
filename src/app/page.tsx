@@ -5,8 +5,10 @@ import Packages from "@/components/sections/Packages";
 import Portfolio from "@/components/sections/Portfolio";
 import DayNightScene from "@/components/sections/DayNightScene";
 import Stages from "@/components/sections/Stages";
+import Reviews from "@/components/sections/Reviews";
 import Contact from "@/components/sections/Contact";
 import SceneBreak from "@/components/three/SceneBreak";
+import { getSettings } from "@/lib/api";
 import { site } from "@/lib/seo";
 
 const jsonLd = {
@@ -34,7 +36,12 @@ const jsonLd = {
   ],
 };
 
-export default function Home() {
+export default async function Home() {
+  // Тексты и изображения из админки; пустые значения — fallback на статику
+  const settings = await getSettings();
+  const contactsOverride =
+    settings && settings.contacts.email ? settings.contacts : undefined;
+
   return (
     <>
       <script
@@ -43,14 +50,28 @@ export default function Home() {
       />
       <Header />
       <main className="flex-1">
-        <Hero />
-        <Philosophy />
-        <Packages />
+        <Hero
+          subtitle={settings?.hero_subtitle || undefined}
+          poster={settings?.images.hero_poster ?? undefined}
+        />
+        <Philosophy
+          p1={settings?.philosophy_p1 || undefined}
+          p2={settings?.philosophy_p2 || undefined}
+          about={settings?.about_text || undefined}
+          portrait={settings?.images.portrait ?? undefined}
+        />
+        <Packages
+          list={settings?.packages.length ? settings.packages : undefined}
+        />
         <Portfolio />
         <DayNightScene />
         <SceneBreak />
-        <Stages />
-        <Contact />
+        <Stages list={settings?.stages.length ? settings.stages : undefined} />
+        <Reviews />
+        <Contact
+          contactsData={contactsOverride}
+          bgImage={settings?.images.contact_bg ?? undefined}
+        />
       </main>
     </>
   );

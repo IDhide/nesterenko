@@ -9,6 +9,7 @@ const links = [
   { href: "#packages", label: "Услуги" },
   { href: "#portfolio", label: "Проекты" },
   { href: "#stages", label: "Этапы" },
+  { href: "/blog", label: "Блог" },
   { href: "#contact", label: "Контакт" },
 ];
 
@@ -26,8 +27,12 @@ export default function Header() {
 
   // Прозрачная шапка поверх видео — только на главной; на страницах кейсов шапка всегда плотная
   const solid = scrolled || open || pathname !== "/";
-  // Якоря живут на главной: со страниц кейсов ведём на главную с якорем
-  const anchor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+  // Якоря живут на главной: со страниц кейсов ведём на главную с якорем.
+  // Маршруты (/blog) возвращаем как есть.
+  const anchor = (href: string) => {
+    if (!href.startsWith("#")) return href;
+    return pathname === "/" ? href : `/${href}`;
+  };
 
   return (
     <header

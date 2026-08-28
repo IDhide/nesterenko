@@ -104,6 +104,74 @@ body {
     text-transform: uppercase;
   }
 
+  /* Бриф-форма — «лист из папки архитектора»: кремовая бумага на тёмном
+     фоне (контраст, забирает внимание), миллиметровая сетка, крестики-метки
+     по углам как на чертеже, стопка листов под основным */
+  .brief-sheet {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    background-color: #f6f1eb;
+    color: var(--color-ink);
+    border-radius: 14px;
+    background-image:
+      /* крестики-метки по углам: горизонтальная + вертикальная черта × 4 угла */
+      linear-gradient(#b56b5c, #b56b5c), linear-gradient(#b56b5c, #b56b5c),
+      linear-gradient(#b56b5c, #b56b5c), linear-gradient(#b56b5c, #b56b5c),
+      linear-gradient(#b56b5c, #b56b5c), linear-gradient(#b56b5c, #b56b5c),
+      linear-gradient(#b56b5c, #b56b5c), linear-gradient(#b56b5c, #b56b5c),
+      /* миллиметровка, едва заметная */
+      linear-gradient(rgba(45, 42, 38, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 42, 38, 0.05) 1px, transparent 1px);
+    background-size:
+      16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px,
+      16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px,
+      28px 28px, 28px 28px;
+    background-position:
+      left 14px top 22px, left 21px top 14px,
+      right 14px top 22px, right 21px top 14px,
+      left 14px bottom 22px, left 21px bottom 14px,
+      right 14px bottom 22px, right 21px bottom 14px,
+      0 0, 0 0;
+    background-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat,
+      no-repeat, no-repeat, no-repeat, no-repeat,
+      repeat, repeat;
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Стопка листов под основным: два листа с лёгким поворотом */
+  .brief-sheet::before,
+  .brief-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+
+  .brief-sheet::before {
+    background-color: #e7ded0;
+    transform: rotate(-1.4deg) translateY(7px);
+  }
+
+  .brief-sheet::after {
+    background-color: #dcd2c1;
+    transform: rotate(0.9deg) translateY(12px);
+    opacity: 0.9;
+  }
+
+  /* На мобильных стопка скромнее, чтобы не лезла за края экрана */
+  @media (max-width: 640px) {
+    .brief-sheet::before {
+      transform: rotate(-1deg) translateY(5px);
+    }
+
+    .brief-sheet::after {
+      transform: rotate(0.7deg) translateY(9px);
+    }
+  }
+
   /* Route-change fade (template.tsx): тот же easing, что был у framer-motion */
   .route-fade {
     animation: route-fade 0.35s var(--ease-out-expo);

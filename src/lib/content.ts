@@ -214,9 +214,51 @@ export const briefTags = [
   "Консультация",
 ] as const;
 
-export const contacts = {
+export type Contacts = {
+  email: string;
+  telegram: string;
+  whatsapp: string;
+  instagram: string;
+  max: string;
+};
+
+export const contacts: Contacts = {
   email: "hello@nesterenko.design",
   telegram: "https://t.me/nesterenko_design",
   whatsapp: "https://wa.me/70000000000",
   instagram: "https://instagram.com/nesterenko_design",
+  max: "https://max.ru/nesterenko_design",
 } as const;
+
+export type Review = {
+  name: string;
+  text: string;
+  project_title: string | null;
+  project_slug: string | null;
+  photo: string | null;
+};
+
+/** Статические отзывы — fallback, если бэкенд недоступен. Плейсхолдеры: заменить реальными. */
+export const reviews: Review[] = [
+  {
+    name: "Анна и Дмитрий",
+    text: "Татьяна услышала нас с первой встречи: хотели тёплый минимализм без «отельного» холода. Спальня получилась именно такой — тихой и уютной. Отдельное спасибо за сценарии света.",
+    project_title: "«Мягкий минимализм»",
+    project_slug: "myagkiy-minimalizm",
+    photo: null,
+  },
+  {
+    name: "Марина",
+    text: "Боялась, что на маленькой площади придётся чем-то жертвовать. В итоге прихожая стала любимым местом в квартире: всё продумано до мелочей, строители работали строго по чертежам.",
+    project_title: "«Холл с зеркалом»",
+    project_slug: "hall-s-zerkalom",
+    photo: null,
+  },
+  {
+    name: "Семья Волковых",
+    text: "Кухня-гостиная — центр нашего дома. Терракотовые арки сначала казались смелым решением, теперь это то, что все гости фотографируют. Рекомендуем.",
+    project_title: "«Терракотовая кухня»",
+    project_slug: "terrakotovaya-kukhnya",
+    photo: null,
+  },
+];

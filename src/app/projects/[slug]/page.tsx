@@ -89,12 +89,25 @@ export default async function ProjectPage({ params }: PageProps) {
       <main className="flex-1">
         <article className="mx-auto max-w-6xl px-6 pb-24 pt-28 md:px-10 md:pt-36">
           <Reveal>
-            <Link
-              href="/#portfolio"
-              className="micro inline-block text-muted transition-colors duration-200 hover:text-accent-deep"
-            >
-              ← Все проекты
-            </Link>
+            <nav aria-label="Хлебные крошки" className="micro text-muted">
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <li>
+                  <Link href="/" className="transition-colors duration-200 hover:text-accent-deep">
+                    Главная
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href="/#portfolio" className="transition-colors duration-200 hover:text-accent-deep">
+                    Проекты
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="text-foreground-soft">
+                  {project.title}
+                </li>
+              </ol>
+            </nav>
 
             <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
               <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.5rem,6vw,4.75rem)] font-medium leading-[1.05]">

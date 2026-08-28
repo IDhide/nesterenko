@@ -6,9 +6,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { stages } from "@/lib/content";
 import StageVisual from "@/components/ui/StageVisual";
 
-export default function Stages() {
+type Stage = { word: string; title: string; text: string };
+
+export default function Stages({ list }: { list?: Stage[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  // Этапы из админки (SiteSettings); по умолчанию — статика
+  const items: readonly Stage[] = list && list.length > 0 ? list : stages;
 
   useEffect(() => {
     if (!root.current) return;
@@ -72,19 +76,19 @@ export default function Stages() {
                   </p>
                   <p className="micro pt-2 text-muted">
                     Этап {String(active + 1).padStart(2, "0")} /{" "}
-                    {String(stages.length).padStart(2, "0")}
+                    {String(items.length).padStart(2, "0")}
                   </p>
                 </div>
                 <p
                   className="mt-4 font-display text-3xl italic text-accent-deep"
                   key={`word-${active}`}
                 >
-                  {stages[active].word}
+                  {items[active].word}
                 </p>
                 <div className="stage-visual mt-6 overflow-hidden rounded-xl border border-line bg-background px-6 py-4 text-foreground">
                   <StageVisual
                     key={active}
-                    stage={active}
+                    stage={active % 5}
                     className="aspect-[3/2] w-full"
                   />
                 </div>
@@ -92,13 +96,13 @@ export default function Stages() {
                   className="mt-6 h-px w-full bg-line"
                   role="progressbar"
                   aria-valuemin={1}
-                  aria-valuemax={stages.length}
+                  aria-valuemax={items.length}
                   aria-valuenow={active + 1}
                   aria-label="Прогресс этапов"
                 >
                   <div
                     className="h-px bg-accent transition-[width] duration-500 ease-out-expo"
-                    style={{ width: `${((active + 1) / stages.length) * 100}%` }}
+                    style={{ width: `${((active + 1) / items.length) * 100}%` }}
                   />
                 </div>
               </div>
@@ -107,7 +111,7 @@ export default function Stages() {
 
           {/* Шаги */}
           <ol className="flex flex-col">
-            {stages.map((stage, i) => (
+            {items.map((stage, i) => (
               <li
                 key={stage.title}
                 data-stage
@@ -128,7 +132,7 @@ export default function Stages() {
                     </p>
                     {/* На мобильных и планшетах чертёж этапа — внутри пункта списка */}
                     <div className="stage-visual mt-5 max-w-md rounded-xl border border-line bg-surface px-4 py-3 text-foreground lg:hidden">
-                      <StageVisual stage={i} className="h-24 w-full" />
+                      <StageVisual stage={i % 5} className="h-24 w-full" />
                     </div>
                     <p className="mt-4 max-w-[48ch] text-pretty leading-relaxed text-foreground-soft">
                       {stage.text}

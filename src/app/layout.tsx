@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant, Onest } from "next/font/google";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import CookieBanner from "@/components/ui/CookieBanner";
+import YandexMetrika from "@/components/analytics/YandexMetrika";
 import { site } from "@/lib/seo";
 import "./globals.css";
 
@@ -86,6 +88,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body id="top" className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <SmoothScroll>{children}</SmoothScroll>
+        <CookieBanner />
+        <YandexMetrika />
       </body>
     </html>
   );

@@ -17,7 +17,14 @@ const metrics = [
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-export default function Hero() {
+export default function Hero({
+  subtitle = "Жилые пространства под ключ: от перепланировки и чертежей до декора на последней полке.",
+  poster = "/images/hero-poster.jpg",
+}: {
+  /** Подзаголовок и постер из админки (SiteSettings); по умолчанию — статика */
+  subtitle?: string;
+  poster?: string;
+}) {
   const reduced = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
 
@@ -48,7 +55,7 @@ export default function Hero() {
         muted
         loop
         playsInline
-        poster="/images/hero-poster.jpg"
+        poster={poster}
         src="/images/hero-video.mp4"
         aria-hidden="true"
       />
@@ -91,8 +98,7 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
         >
-          Жилые пространства под ключ: от перепланировки и чертежей до декора
-          на последней полке.
+          {subtitle}
         </motion.p>
 
         <motion.div

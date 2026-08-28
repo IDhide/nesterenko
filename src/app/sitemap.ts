@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getProjects } from "@/lib/api";
+import { getArticles, getProjects } from "@/lib/api";
 import { site } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const projects = await getProjects();
+  const [projects, articles] = await Promise.all([getProjects(), getArticles()]);
 
   return [
     {
@@ -17,6 +17,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "yearly" as const,
       priority: 0.7,
+    })),
+    {
+      url: `${site.url}/blog`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...articles.map((article) => ({
+      url: `${site.url}/blog/${article.slug}`,
+      lastModified: new Date(article.published_at),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
     })),
   ];
 }

@@ -2,12 +2,49 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { briefTags, contacts } from "@/lib/content";
+import Link from "next/link";
+import { briefTags, contacts, type Contacts } from "@/lib/content";
 import Reveal from "@/components/ui/Reveal";
+import useTypewriter from "@/lib/useTypewriter";
+import { validateContact } from "@/lib/validation";
 
-export default function Contact() {
+/** Примеры сообщений: печатаются в плейсхолдере поля «О проекте» */
+const messageExamples = [
+  "Квартира 64 м², новостройка, к ноябрю",
+  "Дом 120 м² для семьи с двумя детьми",
+  "Кухня-гостиная 28 м² — нужна консультация",
+] as const;
+
+const okPhrase = ["Заявка отправлена — отвечу в течение дня."] as const;
+
+/** Сообщение об успехе «печатается» при появлении (монтируется по статусу) */
+function OkMessage() {
+  const typed = useTypewriter(okPhrase, { loop: false, typeMs: 26 });
+  return (
+    <p className="mt-4 text-sm text-clay-deep" role="status">
+      {typed}
+      <span aria-hidden="true" className="animate-pulse">
+        ▎
+      </span>
+    </p>
+  );
+}
+
+type Props = {
+  /** Контакты из админки (SiteSettings); по умолчанию — статика */
+  contactsData?: Contacts;
+  /** Фоновое изображение секции из админки */
+  bgImage?: string;
+};
+
+export default function Contact({
+  contactsData = contacts,
+  bgImage = "/images/p13.png",
+}: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [contactError, setContactError] = useState<string | null>(null);
+  const typedPlaceholder = useTypewriter(messageExamples);
 
   const toggleTag = (tag: string) =>
     setSelected((current) =>
@@ -20,6 +57,13 @@ export default function Contact() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const contact = String(data.get("contact") ?? "");
+    const error = validateContact(contact);
+    if (error) {
+      setContactError(error);
+      return;
+    }
+    setContactError(null);
     setStatus("sending");
     try {
       const res = await fetch(
@@ -29,13 +73,22 @@ export default function Contact() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: String(data.get("name") ?? ""),
-            contact: String(data.get("contact") ?? ""),
+            contact,
             object_type: selected.join(", "),
             message: String(data.get("message") ?? ""),
           }),
         },
       );
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) {
+        // Бэкенд тоже валидирует контакт — показываем его сообщение
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (res.status === 400 && body?.error) {
+          setContactError(body.error);
+          setStatus("idle");
+          return;
+        }
+        throw new Error(String(res.status));
+      }
       form.reset();
       setSelected([]);
       setStatus("ok");
@@ -51,7 +104,7 @@ export default function Contact() {
     >
       {/* Фактурный фон: тот же интерьер, ушедший в темноту */}
       <Image
-        src="/images/p13.png"
+        src={bgImage}
         alt=""
         fill
         sizes="100vw"
@@ -73,10 +126,10 @@ export default function Contact() {
                 в течение дня и предложу подходящий формат работы.
               </p>
               <a
-                href={`mailto:${contacts.email}`}
+                href={`mailto:${contactsData.email}`}
                 className="mt-10 inline-block font-display text-2xl italic leading-tight underline decoration-clay decoration-1 underline-offset-8 transition-colors duration-200 ease-out hover:decoration-parchment md:text-3xl"
               >
-                {contacts.email}
+                {contactsData.email}
               </a>
             </Reveal>
           </div>
@@ -84,11 +137,17 @@ export default function Contact() {
           <Reveal className="lg:col-span-6 lg:col-start-7" delay={120}>
             <form
               onSubmit={onSubmit}
-              className="glass rounded-2xl p-7 md:p-10"
+              className="brief-sheet p-7 md:p-10"
               aria-label="Форма брифа"
             >
-              <fieldset>
-                <legend className="micro text-parchment-soft">
+              {/* Шапка листа: как на чертеже — название и номер листа */}
+              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-ink/25 pb-5">
+                <p className="micro text-ink-soft">Бриф на проект</p>
+                <p className="micro text-clay">лист 01</p>
+              </div>
+
+              <fieldset className="mt-7">
+                <legend className="micro text-ink-soft">
                   Тип объекта
                 </legend>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -103,7 +162,7 @@ export default function Contact() {
                         className={`rounded-full border px-4 py-2 text-sm transition-all duration-200 ease-out active:scale-[0.97] ${
                           active
                             ? "border-clay bg-clay text-espresso"
-                            : "border-parchment/30 text-parchment hover:border-parchment/70"
+                            : "border-ink/25 text-ink hover:border-ink/60"
                         }`}
                       >
                         {tag}
@@ -115,7 +174,7 @@ export default function Contact() {
 
               <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="brief-name" className="micro text-parchment-soft">
+                  <label htmlFor="brief-name" className="micro text-ink-soft">
                     Имя
                   </label>
                   <input
@@ -124,13 +183,13 @@ export default function Contact() {
                     type="text"
                     autoComplete="name"
                     required
-                    className="mt-2 w-full border-b border-parchment/30 bg-transparent py-2.5 text-base text-parchment outline-none transition-colors duration-200 placeholder:text-parchment/55 focus:border-clay"
+                    className="mt-2 w-full border-b border-ink/25 bg-transparent py-2.5 text-base text-ink outline-none transition-colors duration-200 placeholder:text-ink/45 focus:border-clay"
                     placeholder="Как к вам обращаться"
                   />
                 </div>
                 <div>
-                  <label htmlFor="brief-contact" className="micro text-parchment-soft">
-                    Телефон или Telegram
+                  <label htmlFor="brief-contact" className="micro text-ink-soft">
+                    Телефон, e-mail или Telegram
                   </label>
                   <input
                     id="brief-contact"
@@ -138,40 +197,46 @@ export default function Contact() {
                     type="text"
                     autoComplete="tel"
                     required
-                    className="mt-2 w-full border-b border-parchment/30 bg-transparent py-2.5 text-base text-parchment outline-none transition-colors duration-200 placeholder:text-parchment/55 focus:border-clay"
-                    placeholder="+7 или @username"
+                    aria-invalid={contactError ? true : undefined}
+                    aria-describedby={contactError ? "brief-contact-error" : undefined}
+                    onChange={() => setContactError(null)}
+                    className={`mt-2 w-full border-b bg-transparent py-2.5 text-base text-ink outline-none transition-colors duration-200 placeholder:text-ink/45 focus:border-clay ${
+                      contactError ? "border-clay-deep" : "border-ink/25"
+                    }`}
+                    placeholder="+7, e-mail или @username"
                   />
+                  {contactError && (
+                    <p id="brief-contact-error" className="mt-2 text-xs text-clay-deep" role="alert">
+                      {contactError}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="mt-6">
-                <label htmlFor="brief-message" className="micro text-parchment-soft">
+                <label htmlFor="brief-message" className="micro text-ink-soft">
                   О проекте
                 </label>
                 <textarea
                   id="brief-message"
                   name="message"
                   rows={3}
-                  className="mt-2 w-full resize-none border-b border-parchment/30 bg-transparent py-2.5 text-base text-parchment outline-none transition-colors duration-200 placeholder:text-parchment/55 focus:border-clay"
-                  placeholder="Площадь, город, сроки"
+                  className="mt-2 w-full resize-none border-b border-ink/25 bg-transparent py-2.5 text-base text-ink outline-none transition-colors duration-200 placeholder:text-ink/45 focus:border-clay"
+                  placeholder={typedPlaceholder}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="mt-8 w-full rounded-full bg-parchment py-4 text-sm font-medium text-espresso transition-all duration-200 ease-out hover:bg-cream active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:px-10"
+                className="mt-8 w-full rounded-full bg-espresso py-4 text-sm font-medium text-cream transition-all duration-200 ease-out hover:bg-clay-deep active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:px-10"
               >
                 {status === "sending" ? "Отправляем…" : "Отправить бриф"}
               </button>
-              {status === "ok" && (
-                <p className="mt-4 text-sm text-clay" role="status">
-                  Заявка отправлена — отвечу в течение дня.
-                </p>
-              )}
+              {status === "ok" && <OkMessage />}
               {status === "error" && (
-                <p className="mt-4 text-sm text-clay" role="alert">
-                  Не удалось отправить. Напишите напрямую: {contacts.email}
+                <p className="mt-4 text-sm text-clay-deep" role="alert">
+                  Не удалось отправить. Напишите напрямую: {contactsData.email}
                 </p>
               )}
             </form>
@@ -180,36 +245,44 @@ export default function Contact() {
 
         {/* Мессенджеры в зоне большого пальца */}
         <Reveal delay={180}>
-          <div className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <a
-              href={contacts.telegram}
-              className="rounded-full border border-parchment/30 py-4 text-center text-sm font-medium text-parchment transition-all duration-200 ease-out hover:border-parchment hover:bg-parchment hover:text-espresso active:scale-[0.97]"
-            >
-              Telegram
-            </a>
-            <a
-              href={contacts.whatsapp}
-              className="rounded-full border border-parchment/30 py-4 text-center text-sm font-medium text-parchment transition-all duration-200 ease-out hover:border-parchment hover:bg-parchment hover:text-espresso active:scale-[0.97]"
-            >
-              WhatsApp
-            </a>
-            <a
-              href={contacts.instagram}
-              className="rounded-full border border-parchment/30 py-4 text-center text-sm font-medium text-parchment transition-all duration-200 ease-out hover:border-parchment hover:bg-parchment hover:text-espresso active:scale-[0.97]"
-            >
-              Instagram
-            </a>
+          <div className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                ["Telegram", contactsData.telegram],
+                ["WhatsApp", contactsData.whatsapp],
+                ["MAX", contactsData.max],
+                ["Instagram", contactsData.instagram],
+              ] as const
+            ).map(([label, href]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-parchment/30 py-4 text-center text-sm font-medium text-parchment transition-all duration-200 ease-out hover:border-parchment hover:bg-parchment hover:text-espresso active:scale-[0.97]"
+              >
+                {label}
+              </a>
+            ))}
           </div>
         </Reveal>
 
         <div className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-parchment/15 pt-8 text-sm text-parchment-soft">
           <p>© 2026 Татьяна Нестеренко. Дизайн интерьеров</p>
-          <a
-            href="#top"
-            className="transition-colors duration-200 ease-out hover:text-parchment"
-          >
-            Наверх ↑
-          </a>
+          <div className="flex items-center gap-6">
+            <Link
+              href="/privacy"
+              className="transition-colors duration-200 ease-out hover:text-parchment"
+            >
+              Политика конфиденциальности
+            </Link>
+            <a
+              href="#top"
+              className="transition-colors duration-200 ease-out hover:text-parchment"
+            >
+              Наверх ↑
+            </a>
+          </div>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { packages } from "@/lib/content";
+import { packages as staticPackages } from "@/lib/content";
 import Reveal from "@/components/ui/Reveal";
 import PackageCard from "@/components/ui/PackageCard";
 
@@ -9,7 +9,14 @@ const visuals = {
   Полный: "room",
 } as const;
 
-export default function Packages() {
+type Pkg = { title: string; essence: string; items: readonly string[] };
+
+export default function Packages({ list }: { list?: Pkg[] }) {
+  // Состав пакетов из админки (SiteSettings); по умолчанию — статика
+  const pkgs: readonly Pkg[] = list && list.length > 0 ? list : staticPackages;
+  const featuredTitle =
+    staticPackages.find((pkg) => pkg.featured)?.title ?? "Стандартный";
+
   return (
     <section id="packages" className="scroll-mt-24 py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
@@ -25,13 +32,13 @@ export default function Packages() {
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 items-start gap-4 md:mt-20 md:grid-cols-2 md:gap-5 lg:mt-24 lg:grid-cols-4 lg:items-stretch">
-          {packages.map((pkg, i) => (
+          {pkgs.map((pkg, i) => (
             <Reveal key={pkg.title} delay={i * 70} className="h-full">
               <PackageCard
                 pkg={pkg}
                 index={i}
-                featured={pkg.featured}
-                visual={visuals[pkg.title as keyof typeof visuals]}
+                featured={pkg.title === featuredTitle}
+                visual={visuals[pkg.title as keyof typeof visuals] ?? "plan"}
               />
             </Reveal>
           ))}
