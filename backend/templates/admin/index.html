@@ -1,0 +1,91 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+  .dash-cards { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+  .dash-card {
+    flex: 1 1 160px; background: var(--body-bg); border: 1px solid var(--border-color);
+    border-radius: 12px; padding: 18px 20px; text-decoration: none;
+  }
+  .dash-card .num { font-size: 32px; font-weight: 600; color: var(--body-fg); }
+  .dash-card .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--body-quiet-color); }
+  .dash-card.accent { border-left: 4px solid #b56b5c; }
+  .dash-latest { margin-bottom: 32px; }
+  .dash-latest table { width: 100%; border-collapse: collapse; }
+  .dash-latest th, .dash-latest td {
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+  }
+  .dash-latest th { color: var(--body-quiet-color); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+  .pill { padding: 2px 10px; border-radius: 999px; font-size: 11px; color: #fff; }
+  .pill-new { background: #b56b5c; }
+  .pill-reviewed { background: #a07c58; }
+  .pill-in_progress { background: #6f7a52; }
+  .pill-done { background: #4a4038; }
+</style>
+
+<div id="content-main">
+  <h2 style="margin-bottom:16px">Обработка заявок</h2>
+
+  <div class="dash-cards">
+    <a class="dash-card accent" href="requests/request/?status__exact=new">
+      <div class="num">{{ stats.new }}</div>
+      <div class="lbl">Новые заявки</div>
+    </a>
+    <a class="dash-card" href="requests/request/?status__exact=reviewed">
+      <div class="num">{{ stats.reviewed }}</div>
+      <div class="lbl">Рассмотрено</div>
+    </a>
+    <a class="dash-card" href="requests/request/?status__exact=in_progress">
+      <div class="num">{{ stats.in_progress }}</div>
+      <div class="lbl">В работе</div>
+    </a>
+    <a class="dash-card" href="requests/request/?status__exact=done">
+      <div class="num">{{ stats.done }}</div>
+      <div class="lbl">Отработано</div>
+    </a>
+    <a class="dash-card" href="core/project/">
+      <div class="num">{{ stats.projects }}</div>
+      <div class="lbl">Проектов на сайте</div>
+    </a>
+  </div>
+
+  <div class="dash-latest">
+    <h2 style="margin-bottom:10px">Последние заявки</h2>
+    {% if latest_requests %}
+    <table>
+      <thead>
+        <tr><th>Имя</th><th>Контакт</th><th>Тип объекта</th><th>Статус</th><th>Получена</th></tr>
+      </thead>
+      <tbody>
+        {% for r in latest_requests %}
+        <tr>
+          <td><a href="requests/request/{{ r.pk }}/change/">{{ r.name }}</a></td>
+          <td>{{ r.contact }}</td>
+          <td>{{ r.object_type|default:"—" }}</td>
+          <td><span class="pill pill-{{ r.status }}">{{ r.get_status_display }}</span></td>
+          <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Заявок пока нет — они появятся здесь после отправки формы на сайте.</p>
+    {% endif %}
+  </div>
+
+  <h2 style="margin-bottom:10px">Разделы</h2>
+  <div class="dash-cards">
+    <a class="dash-card" href="requests/request/">
+      <div class="lbl">Заявки →</div>
+    </a>
+    <a class="dash-card" href="core/project/add/">
+      <div class="lbl">+ Новый проект</div>
+    </a>
+    <a class="dash-card" href="core/project/">
+      <div class="lbl">Все проекты →</div>
+    </a>
+  </div>
+</div>
+{% endblock %}
