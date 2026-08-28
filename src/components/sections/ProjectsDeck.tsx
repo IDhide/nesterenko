@@ -3,9 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { projects } from "@/lib/content";
-
-const PROJECTS = [...projects];
+import type { Project } from "@/lib/content";
 
 const EXIT_TRANSFORM =
   "translateX(58%) translateY(4%) rotate(10deg) scale(0.95)";
@@ -33,8 +31,8 @@ function useReducedMotion(): boolean {
   );
 }
 
-export default function ProjectsDeck() {
-  const [deck, setDeck] = useState<number[]>(PROJECTS.map((_, i) => i));
+export default function ProjectsDeck({ projects }: { projects: Project[] }) {
+  const [deck, setDeck] = useState<number[]>(projects.map((_, i) => i));
   const [leaving, setLeaving] = useState<number | null>(null);
   const [returning, setReturning] = useState<number | null>(null);
   const reduced = useReducedMotion();
@@ -80,10 +78,10 @@ export default function ProjectsDeck() {
   }, [next, prev]);
 
   const topIndex = deck[0];
-  const top = PROJECTS[topIndex];
+  const top = projects[topIndex];
 
   return (
-    <div className="flex flex-col items-center justify-center gap-10 md:flex-row md:items-center md:justify-center md:gap-20">
+    <div className="flex flex-col items-center justify-center gap-8 md:flex-row md:items-center md:justify-center md:gap-20">
       {/* Deck */}
       <div
         className="relative h-[440px] w-[320px] select-none md:h-[580px] md:w-[430px]"
@@ -100,8 +98,25 @@ export default function ProjectsDeck() {
           else prev();
         }}
       >
+        {/* Мобильные стрелки поверх карточки: карточка + управление в одном экране */}
+        <button
+          type="button"
+          onClick={prev}
+          aria-label="Предыдущий проект"
+          className="absolute -left-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-espresso/45 text-cream backdrop-blur-sm transition-transform duration-200 active:scale-95 md:hidden"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          onClick={next}
+          aria-label="Следующий проект"
+          className="absolute -right-2 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-cream/40 bg-espresso/45 text-cream backdrop-blur-sm transition-transform duration-200 active:scale-95 md:hidden"
+        >
+          →
+        </button>
         {deck.map((projectIdx, pos) => {
-          const project = PROJECTS[projectIdx];
+          const project = projects[projectIdx];
           const isLeaving = leaving === projectIdx;
           const isReturning = returning === projectIdx;
           const hidden = pos > 2 && !isLeaving;
@@ -118,7 +133,7 @@ export default function ProjectsDeck() {
                   ? EXIT_TRANSFORM
                   : stackTransform(pos),
                 opacity: hidden ? 0 : isLeaving ? 0 : 1,
-                zIndex: PROJECTS.length - pos,
+                zIndex: projects.length - pos,
                 transition: reduced
                   ? "none"
                   : "transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease",
@@ -151,30 +166,36 @@ export default function ProjectsDeck() {
       </div>
 
       {/* Caption + controls — Archival Index */}
-      <div className="flex flex-col items-center gap-6 md:items-start">
-        <div className="flex items-baseline gap-3 text-muted">
-          <span className="font-display text-5xl text-foreground">
-            {String(topIndex + 1).padStart(2, "0")}
-          </span>
-          <span className="text-sm tracking-[0.18em]">
-            / {String(PROJECTS.length).padStart(2, "0")}
-          </span>
+      <div className="flex flex-col items-center gap-4 md:items-start md:gap-6">
+        {/* Смена проекта — мягкий crossfade подписи, а не резкая подмена текста */}
+        <div
+          key={top.slug}
+          className="deck-caption flex flex-col items-center gap-4 md:items-start md:gap-6"
+        >
+          <div className="flex items-baseline gap-3 text-muted">
+            <span className="font-display text-5xl text-foreground">
+              {String(topIndex + 1).padStart(2, "0")}
+            </span>
+            <span className="text-sm tracking-[0.18em]">
+              / {String(projects.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="text-center md:text-left">
+            <h3 className="font-display text-2xl text-foreground md:text-3xl">
+              {top.title}
+            </h3>
+            <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-foreground-soft">
+              {top.meta}
+            </p>
+            <Link
+              href={`/projects/${top.slug}`}
+              className="mt-3 inline-block text-sm text-accent-deep underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:decoration-accent-deep"
+            >
+              Открыть кейс
+            </Link>
+          </div>
         </div>
-        <div className="text-center md:text-left">
-          <h3 className="font-display text-2xl text-foreground md:text-3xl">
-            {top.title}
-          </h3>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-foreground-soft">
-            {top.meta}
-          </p>
-          <Link
-            href={`/projects/${top.slug}`}
-            className="mt-3 inline-block text-sm text-accent-deep underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:decoration-accent-deep"
-          >
-            Открыть кейс
-          </Link>
-        </div>
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 md:flex">
           <button
             type="button"
             onClick={prev}
@@ -192,7 +213,7 @@ export default function ProjectsDeck() {
             →
           </button>
         </div>
-        <p className="max-w-[26ch] text-center text-xs leading-relaxed text-muted md:text-left">
+        <p className="hidden max-w-[26ch] text-xs leading-relaxed text-muted md:block md:text-left">
           Листайте колоду: клик по карточке, стрелки или свайп
         </p>
       </div>

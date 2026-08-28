@@ -104,6 +104,30 @@ body {
     text-transform: uppercase;
   }
 
+  /* Route-change fade (template.tsx): тот же easing, что был у framer-motion */
+  .route-fade {
+    animation: route-fade 0.35s var(--ease-out-expo);
+  }
+
+  @keyframes route-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* Подпись колоды портфолио: crossfade при смене проекта (ProjectsDeck) */
+  .deck-caption {
+    animation: deck-caption 0.45s var(--ease-out-expo);
+  }
+
+  @keyframes deck-caption {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
   /* Scroll reveal: opacity + transform only, one-way entrance */
   .reveal {
     opacity: 0;
@@ -116,6 +140,40 @@ body {
   .reveal.is-visible {
     opacity: 1;
     transform: none;
+  }
+
+  /* Мини-презентация этапов: линии «дорисовываются», фактуры проявляются.
+     pathLength=1 позволяет анимировать dashoffset без измерения длины пути.
+     Анимация запускается классом .is-inview (IntersectionObserver в Stages.tsx) */
+  .stage-visual [data-draw] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .stage-visual [data-fade] {
+    opacity: 0;
+  }
+
+  .stage-visual.is-inview [data-draw] {
+    animation: stage-draw 0.9s var(--ease-out-expo) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .stage-visual.is-inview [data-fade] {
+    animation: stage-fade 0.6s ease-out forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes stage-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes stage-fade {
+    to {
+      opacity: 1;
+    }
   }
 
   /* Настенный выключатель «День/Ночь»: травертиновая рамка и клавиша,
@@ -277,6 +335,16 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  /* Чертежи этапов: без анимации — сразу конечное состояние,
+     не дожидаясь .is-inview */
+  .stage-visual [data-draw] {
+    stroke-dashoffset: 0;
+  }
+
+  .stage-visual [data-fade] {
+    opacity: 1;
   }
 
   *,

@@ -46,6 +46,12 @@ const BRONZE = "#4a4038";
 const SHADE = "#f3ead9";
 const GLOW = "#ffcf8f";
 
+/** Статичные пропсы Canvas — в константах модуля, не пересоздаются на рендер */
+const CAMERA = { position: [0, 1.5, 7.6], fov: 35 } as const;
+const DPR: [number, number] = [1, 1.5];
+const GL = { alpha: true, antialias: true } as const;
+const CANVAS_STYLE = { pointerEvents: "none" } as const;
+
 function Vase({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -253,11 +259,11 @@ export default function SofaScene() {
     <div ref={wrap} className="h-full w-full">
       <Canvas
         frameloop={inView && !still ? "always" : "never"}
-        camera={{ position: [0, 1.5, 7.6], fov: 35 }}
-        dpr={[1, 1.5]}
-        gl={{ alpha: true, antialias: true }}
+        camera={CAMERA}
+        dpr={DPR}
+        gl={GL}
         aria-hidden="true"
-        style={{ pointerEvents: "none" }}
+        style={CANVAS_STYLE}
       >
         <CameraRig />
         <ambientLight intensity={0.6} color="#f6f1eb" />

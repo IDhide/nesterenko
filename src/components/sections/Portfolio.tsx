@@ -1,7 +1,9 @@
 import ProjectsDeck from "@/components/sections/ProjectsDeck";
 import Reveal from "@/components/ui/Reveal";
+import { getProjects } from "@/lib/api";
 
-export default function Portfolio() {
+export default async function Portfolio() {
+  const projects = await getProjects();
   return (
     <section id="portfolio" className="scroll-mt-24 bg-surface py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
@@ -13,7 +15,7 @@ export default function Portfolio() {
         </Reveal>
 
         <Reveal className="mt-14 md:mt-20">
-          <ProjectsDeck />
+          <ProjectsDeck projects={projects} />
         </Reveal>
       </div>
     </section>

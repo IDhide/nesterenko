@@ -7,6 +7,7 @@ import Reveal from "@/components/ui/Reveal";
 
 export default function Contact() {
   const [selected, setSelected] = useState<string[]>([]);
+  const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
 
   const toggleTag = (tag: string) =>
     setSelected((current) =>
@@ -15,21 +16,32 @@ export default function Contact() {
         : [...current, tag],
     );
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "");
-    const contact = String(data.get("contact") ?? "");
-    const message = String(data.get("message") ?? "");
-    const subject = `Бриф с сайта: ${selected.join(", ") || "проект"}`;
-    const body = [
-      `Имя: ${name}`,
-      `Связь: ${contact}`,
-      `Тип объекта: ${selected.join(", ") || "не выбран"}`,
-      "",
-      message,
-    ].join("\n");
-    window.location.href = `mailto:${contacts.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setStatus("sending");
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/api/requests/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: String(data.get("name") ?? ""),
+            contact: String(data.get("contact") ?? ""),
+            object_type: selected.join(", "),
+            message: String(data.get("message") ?? ""),
+          }),
+        },
+      );
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setSelected([]);
+      setStatus("ok");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -147,10 +159,21 @@ export default function Contact() {
 
               <button
                 type="submit"
-                className="mt-8 w-full rounded-full bg-parchment py-4 text-sm font-medium text-espresso transition-all duration-200 ease-out hover:bg-cream active:scale-[0.98] sm:w-auto sm:px-10"
+                disabled={status === "sending"}
+                className="mt-8 w-full rounded-full bg-parchment py-4 text-sm font-medium text-espresso transition-all duration-200 ease-out hover:bg-cream active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:px-10"
               >
-                Отправить бриф
+                {status === "sending" ? "Отправляем…" : "Отправить бриф"}
               </button>
+              {status === "ok" && (
+                <p className="mt-4 text-sm text-clay" role="status">
+                  Заявка отправлена — отвечу в течение дня.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="mt-4 text-sm text-clay" role="alert">
+                  Не удалось отправить. Напишите напрямую: {contacts.email}
+                </p>
+              )}
             </form>
           </Reveal>
         </div>

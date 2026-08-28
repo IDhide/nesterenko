@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects } from "@/lib/content";
+import { projects as staticProjects } from "@/lib/content";
+import { getProject, getProjects } from "@/lib/api";
+import { site } from "@/lib/seo";
 import BeforeAfter from "@/components/ui/BeforeAfter";
 import Header from "@/components/layout/Header";
 import Reveal from "@/components/ui/Reveal";
@@ -10,30 +12,79 @@ import Reveal from "@/components/ui/Reveal";
 type PageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  return staticProjects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const project = await getProject(slug);
   if (!project) return {};
+  const title = `${project.title} — ${project.meta}, ${project.area}`;
+  const description = `${project.meta}. Стиль: ${project.style.toLowerCase()}, площадь ${project.area}, ${project.year} год. Дизайн интерьера — Татьяна Нестеренко.`;
   return {
-    title: `${project.title} — проект Татьяны Нестеренко`,
-    description: `${project.meta}. ${project.style}, ${project.area}. Дизайн интерьера: Татьяна Нестеренко.`,
-    openGraph: { images: [project.image] },
+    title,
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url: `/projects/${slug}`,
+      images: [{ url: project.image, alt: `${project.title}: ${project.meta}` }],
+    },
   };
 }
 
 export default async function ProjectPage({ params }: PageProps) {
   const { slug } = await params;
-  const index = projects.findIndex((p) => p.slug === slug);
-  if (index === -1) notFound();
+  const all = await getProjects();
+  const project = await getProject(slug);
+  if (!project) notFound();
 
-  const project = projects[index];
-  const next = projects[(index + 1) % projects.length];
+  const index = all.findIndex((p) => p.slug === slug);
+  const next = all[(index + 1) % all.length];
+
+  const imageUrl = project.image.startsWith("http")
+    ? project.image
+    : `${site.url}${project.image}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Главная", item: site.url },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Проекты",
+            item: `${site.url}/#portfolio`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: project.title,
+            item: `${site.url}/projects/${slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "CreativeWork",
+        name: project.title,
+        description: project.description[0] ?? project.meta,
+        image: imageUrl,
+        dateCreated: project.year,
+        author: { "@type": "Person", name: site.name, url: site.url },
+      },
+    ],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
       <main className="flex-1">
         <article className="mx-auto max-w-6xl px-6 pb-24 pt-28 md:px-10 md:pt-36">

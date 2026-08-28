@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local tooling virtualenvs (Playwright etc.)
 /.venv*/
+
+# Django backend
+backend/*.sqlite3
+backend/media/
+__pycache__/
