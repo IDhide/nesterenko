@@ -172,6 +172,15 @@ body {
     }
   }
 
+  /* Лента без видимого скроллбара (отзывы, горизонтальные скроллеры) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Route-change fade (template.tsx): тот же easing, что был у framer-motion */
   .route-fade {
     animation: route-fade 0.35s var(--ease-out-expo);

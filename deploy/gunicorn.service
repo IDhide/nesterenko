@@ -1,0 +1,21 @@
+[Unit]
+Description=Django (gunicorn) — админка и API лендинга
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/nesterenko/backend
+EnvironmentFile=/var/www/nesterenko/backend/.env
+ExecStart=/var/www/nesterenko/backend/.venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:8000 \
+    --workers 3 \
+    --timeout 30 \
+    --access-logfile /var/log/gunicorn-access.log \
+    --error-logfile /var/log/gunicorn-error.log
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

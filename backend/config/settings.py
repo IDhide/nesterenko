@@ -21,12 +21,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-p6v15jld0+)2w7r*4mpd=5anc@dm_4!@w=_--8u1h#ay@w^ww9'
+# Прод: DJANGO_SECRET_KEY в .env
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    'django-insecure-p6v15jld0+)2w7r*4mpd=5anc@dm_4!@w=_--8u1h#ay@w^ww9',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Прод: DJANGO_DEBUG=0 в .env
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = ["*"]
+# Прод: DJANGO_ALLOWED_HOSTS="nesterenko.design,www.nesterenko.design"
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
+    if h.strip()
+]
+
+# Домен сайта (для CSRF и CORS в проде), например DOMAIN=nesterenko.design
+DOMAIN = os.environ.get("DOMAIN", "")
 
 
 # Application definition
@@ -57,11 +70,16 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Фронтенд на Next.js (dev)
+# Фронтенд на Next.js (dev) + домен сайта (прод)
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-]
+] + ([f"https://{DOMAIN}", f"https://www.{DOMAIN}"] if DOMAIN else [])
+
+# Прод: админка и формы принимают POST только с нашего домена
+CSRF_TRUSTED_ORIGINS = (
+    [f"https://{DOMAIN}", f"https://www.{DOMAIN}"] if DOMAIN else []
+)
 
 ROOT_URLCONF = 'config.urls'
 
@@ -136,6 +154,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Прод: collectstatic собирает статику админки сюда, раздаёт nginx
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Загружаемые изображения проектов
 MEDIA_URL = 'media/'
@@ -153,8 +173,21 @@ ADMIN_2FA_REQUIRED = os.environ.get("ADMIN_2FA_REQUIRED", "") == "1"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# В деве письма печатаются в консоль; в проде — стандартный SMTP (не используется,
+# уведомления о заявках идут в Telegram)
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+
+
+# Прод-харднинг (DJANGO_DEBUG=0)
+if not DEBUG:
+    # HTTPS-редирект делает nginx (certbot --redirect)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
